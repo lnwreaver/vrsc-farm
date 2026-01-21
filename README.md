@@ -15,3 +15,8 @@ vrsc/ ├─ bin/ │  └─ ccminer ├─ conf/ │  └─ web.conf        #
 ```bash
 git clone https://github.com/lnwreaver/vrsc-farm.git
 cd vrsc-farm
+---
+
+## License
+Private use / Educational purpose  
+Not financial advice
