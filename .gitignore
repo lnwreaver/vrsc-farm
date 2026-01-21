@@ -1,0 +1,5 @@
+# local identity
+conf/worker.conf
+
+# runtime
+logs/
