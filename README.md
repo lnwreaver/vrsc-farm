@@ -6,7 +6,17 @@
 ---
 
 ## โครงสร้างโฟลเดอร์
-vrsc/ ├─ bin/ │  └─ ccminer ├─ conf/ │  └─ web.conf        # แก้ Wallet / Pool / Threads ├─ logs/ │  └─ miner.log       # log runtime (ไม่ push ขึ้น Git) ├─ run-miner.sh       # สคริปต์รันขุด └─ README.md
+vrsc/ ├─ bin/ │  
+└─ ccminer 
+├─ conf/ 
+│  └─ web.conf        
+# แก้ Wallet / Pool / Threads 
+├─ logs/ 
+│  └─ miner.log      
+# log runtime (ไม่ push ขึ้น Git) 
+├─ run-miner.sh       
+# สคริปต์รันขุด 
+└─ README.md
 ---
 
 ## วิธีใช้งาน (เครื่องใหม่ / เครื่องลูก)
