@@ -1,28 +1,31 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
 BASE="$HOME/vrsc"
-LOG="$BASE/logs/miner.log"
+PIDFILE="$BASE/miner.pid"
+LOG="$BASE/logs/miner.out"
 
-source "$BASE/conf/web.conf"
-source "$BASE/conf/worker.conf"
+WALLET=$(cat $BASE/config/wallet.txt)
+POOL="stratum+tcp://sg.vipor.net:5040"
+CPU=8
 
-[ -z "$WALLET" ] && echo "WALLET not set" && exit 1
-[ -z "$POOL" ] && echo "POOL not set" && exit 1
-[ -z "$WORKER" ] && echo "WORKER not set" && exit 1
+echo "[VRSC] Golden Master v3 (proot-debian)"
+echo "Wallet : $WALLET"
+echo "Pool   : $POOL"
+echo "CPU    : $CPU"
+echo "----------------------------------"
 
-cd "$BASE/bin" || exit 1
+# กันซ้อน
+if [ -f "$PIDFILE" ] && kill -0 $(cat "$PIDFILE") 2>/dev/null; then
+  echo "[INFO] Miner already running"
+  exit 0
+fi
 
-echo "▶ Wallet  : $WALLET"
-echo "▶ Worker  : $WORKER"
-echo "▶ Pool    : $POOL"
-echo "▶ Threads : $THREADS"
-echo "--------------------------------"
+# รัน miner แบบ background
+proot-distro login debian \
+  --bind $BASE:/vrsc \
+  -- bash --noprofile --norc -c "
+    /vrsc/bin/ccminer -a verus -o $POOL -u $WALLET -p x -t $CPU
+  " >> "$LOG" 2>&1 &
 
-exec ./ccminer \
-  -a verus \
-  -o "$POOL" \
-  -u "$WALLET.$WORKER" \
-  -p "$PASSWORD" \
-  -t "$THREADS" \
-  --cpu-priority "$CPU_PRIORITY" \
-  >> "$LOG" 2>&1
+echo $! > "$PIDFILE"
+echo "[INFO] Miner started, PID $(cat $PIDFILE)"
