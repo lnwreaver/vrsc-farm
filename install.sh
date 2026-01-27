@@ -1,52 +1,39 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -e
 
-echo "=============================="
-echo " VRSC FARM ONE-CLICK INSTALL "
-echo "=============================="
+LOG="$HOME/vrsc_install.log"
+exec > >(tee -a "$LOG") 2>&1
 
-# 1) Ask worker name
+echo "[1/8] Fixing Termux repository"
+termux-change-repo || true
+
+echo "[2/8] Updating base system"
+pkg update -y || true
+pkg upgrade -y || true
+
+echo "[3/8] Installing base tools"
+pkg install -y git wget curl openssl proot-distro || true
+
+echo "[4/8] Setup storage"
+termux-setup-storage || true
+
+echo "[5/8] Asking worker name"
 read -p "Enter WORKER name (example: Y9-001): " WORKER
-if [ -z "$WORKER" ]; then
-  echo "❌ Worker name is required"
-  exit 1
-fi
+[ -z "$WORKER" ] && echo "❌ Worker name required" && exit 1
 
-# 2) Prepare Termux
-echo "[1/6] Preparing Termux..."
-pkg update -y >/dev/null
-pkg install -y curl tar proot-distro >/dev/null
+echo "[6/8] Cloning VRSC farm repo"
+rm -rf ~/vrsc
+git clone https://github.com/lnwreaver/vrsc-farm.git ~/vrsc
 
-# 3) Setup storage
-if [ ! -d "$HOME/storage" ]; then
-  termux-setup-storage
-  echo "👉 กรุณา Allow storage แล้วรันคำสั่งซ้ำอีกครั้ง"
-  exit 0
-fi
+echo "[7/8] Applying worker config"
+sed -i "s/WORKER_NAME=.*/WORKER_NAME=$WORKER/" ~/vrsc/config/miner.conf
 
-# 4) Download Golden Master
-echo "[2/6] Downloading Golden Master..."
-cd $HOME
-curl -L -o vrsc.tar.gz https://raw.githubusercontent.com/lnwreaver/vrsc-farm/main/golden/VRSC_FARM_TEMPLATE_GOLDEN_MASTER_V3.tar.gz
+chmod +x ~/vrsc/*.sh
 
-# 5) Extract
-echo "[3/6] Extracting..."
-rm -rf vrsc
-tar -xzf vrsc.tar.gz
-
-# 6) Configure worker
-echo "[4/6] Configuring worker..."
-sed -i "s/WORKER_NAME_REPLACE/$WORKER/g" vrsc/config/miner.conf
-
-# 7) Permission
-chmod +x vrsc/*.sh
-chmod +x vrsc/bin/*
-
-# 8) Done
-echo "=============================="
-echo " ✅ INSTALL COMPLETED"
-echo " Worker : $WORKER"
-echo "=============================="
-echo ""
-echo "Start mining with:"
-echo "  cd ~/vrsc && ./run-miner.sh"
+echo "[8/8] Installation complete"
+echo "--------------------------------------"
+echo "✅ VRSC FARM INSTALLED"
+echo "Worker : $WORKER"
+echo "Run     : cd ~/vrsc && ./run-miner.sh"
+echo "Log     : $LOG"
+echo "--------------------------------------"
